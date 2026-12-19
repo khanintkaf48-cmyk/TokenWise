@@ -44,13 +44,16 @@ function AIWorkloadIntake({ onUseWorkload }: Props) {
     setResult(null);
 
     try {
-      const response = await fetch("http://localhost:5000/api/intake", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({ description })
-      });
+      const response = await fetch(
+        "https://tokenwise-api-hynv.onrender.com/api/intake",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({ description })
+        }
+      );
 
       const data = await response.json();
 
