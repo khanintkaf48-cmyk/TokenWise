@@ -22,21 +22,16 @@ type ModelPrice = {
   batchInput?: number;
   batchOutput?: number;
   batchDiscount?: number;
-
-  // Heuristic routing tier, NOT a benchmark guarantee.
   tier: number;
-
   source: string;
   pricingNote?: string;
 };
 
 // USD per 1 million tokens.
 // Pricing references checked on 15 December 2026.
-// Only models with a usable published price are included.
 // Recheck official provider pages before production use.
 
 const PRICES: ModelPrice[] = [
-  // OpenAI
   {
     provider: "OpenAI",
     model: "GPT-4.1",
@@ -61,8 +56,6 @@ const PRICES: ModelPrice[] = [
     source: "https://developers.openai.com/api/docs/pricing",
     pricingNote: "Deprecated model"
   },
-
-  // Anthropic
   {
     provider: "Anthropic",
     model: "Claude Opus 4.5",
@@ -93,8 +86,6 @@ const PRICES: ModelPrice[] = [
     source: "https://platform.claude.com/docs/en/about-claude/pricing",
     pricingNote: "Cache savings excluded because cache-write costs are not modeled"
   },
-
-  // Mistral
   {
     provider: "Mistral",
     model: "Mistral Large 4",
@@ -113,8 +104,6 @@ const PRICES: ModelPrice[] = [
     tier: 2,
     source: "https://docs.mistral.ai/inference/pricing"
   },
-
-  // DeepSeek — off-peak prices
   {
     provider: "DeepSeek",
     model: "DeepSeek V4.1 Flash",
@@ -181,8 +170,10 @@ function getAllowedTier(currentTier: number, quality: string) {
   return currentTier;
 }
 
-// Calculates cache and batch savings without applying
-// the same discount twice to the same input tokens.
+// Calculates caching and batch savings.
+// OpenAI batch discounts apply only to non-cached input tokens.
+// Output batch discounts are calculated separately.
+
 function calculateDetailedCost(
   price: ModelPrice,
   inputTokens: number,
@@ -210,8 +201,6 @@ function calculateDetailedCost(
   const beforeBatch =
     normalInputCost + cachedInputCost + outputCost;
 
-  // Batch discounts apply to the non-cached input portion
-  // and output portion. Cache and batch savings do not overlap.
   let batchSavings = 0;
 
   if (
@@ -282,6 +271,33 @@ function calculateRecommendationCost(
   );
 }
 
+// Calculates cost for a specific provider and model.
+// Useful for testing individual pricing calculations.
+
+export function calculateModelCost(
+  workload: CostWorkload,
+  provider = workload.provider,
+  model = workload.model
+) {
+  const price = getPrice(provider, model);
+
+  if (!price) {
+    return null;
+  }
+
+  const { inputTokens, outputTokens } = getTokens(workload);
+
+  return calculateDetailedCost(
+    price,
+    inputTokens,
+    outputTokens,
+    workload.repeatedPrefix,
+    workload.batchShare
+  );
+}
+
+// Calculates the best eligible model and total savings.
+
 export function calculateOptimization(workload: CostWorkload) {
   const currentPrice = getPrice(
     workload.provider,
@@ -324,7 +340,10 @@ export function calculateOptimization(workload: CostWorkload) {
     outputTokens
   );
 
-  const modelSavings = Math.max(0, currentCost - modelCost);
+  const modelSavings = Math.max(
+    0,
+    currentCost - modelCost
+  );
 
   const totalSavings = Math.max(
     0,
@@ -351,15 +370,15 @@ export function calculateOptimization(workload: CostWorkload) {
 
     pricingSource: best.price.source,
     pricingNote: best.price.pricingNote ?? "",
-    qualityTierNote: "Estimated routing tier; validate quality with real workload evaluations.",
+    qualityTierNote:
+      "Estimated routing tier; validate quality with real workload evaluations.",
 
     supported: true
   };
 }
 
-// Returns the three cheapest eligible models across
-// supported providers. Quality tiers are heuristic,
-// not a guarantee of equivalent model quality.
+// Returns the three cheapest eligible models across providers.
+
 export function getTopRecommendations(workload: CostWorkload) {
   const currentPrice = getPrice(
     workload.provider,

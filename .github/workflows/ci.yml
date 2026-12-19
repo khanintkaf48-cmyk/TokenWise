@@ -26,13 +26,19 @@ jobs:
       - name: Run frontend lint
         run: npm run lint
 
-      - name: Type-check and build frontend
+      - name: Run TypeScript type-check
+        run: npm run typecheck
+
+      - name: Build frontend
         run: npm run build
 
       - name: Install backend dependencies
         run: npm install
         working-directory: server
 
-      - name: Run backend tests
-        run: npm test
+      - name: Check backend syntax
+        run: npm run check
         working-directory: server
+
+      - name: Run all automated tests
+        run: npm test
