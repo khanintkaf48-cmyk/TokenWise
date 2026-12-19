@@ -211,3 +211,83 @@ footer { display: flex; justify-content: space-between; color: #6f7183; font-siz
   .ai-banner > button { margin-left: 0; }
   .stat-top { font-size: 9px; }
 }
+
+
+/* ===== TOKENWISE COST OPTIMIZER POLISH ===== */
+
+.cost-optimization-section {
+  width: 100%;
+  max-width: 100%;
+  margin: 24px 0;
+  overflow: hidden;
+}
+
+.cost-optimization-section > div {
+  min-width: 0;
+}
+
+.cost-optimization-section h2,
+.cost-optimization-section h3 {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+}
+
+.cost-optimization-section > h3 {
+  font-size: 20px;
+  margin: 26px 0 16px !important;
+  text-align: left;
+}
+
+.cost-workload-card {
+  width: 100%;
+  min-width: 0;
+  text-align: left;
+  transition: border-color .2s ease, background .2s ease,
+              transform .2s ease;
+}
+
+.cost-workload-card:hover {
+  border-color: #8062c9 !important;
+  background: rgba(150, 120, 255, 0.07) !important;
+  transform: translateY(-2px);
+}
+
+.cost-workload-card h3 {
+  font-size: 15px;
+  color: #e9e5f5;
+  margin-bottom: 14px;
+}
+
+.cost-workload-card p {
+  font-size: 12px;
+  line-height: 1.7;
+  color: #aaaabd;
+  overflow-wrap: anywhere;
+}
+
+.cost-workload-card strong {
+  color: #eee9ff;
+}
+
+.cost-optimization-section button {
+  transition: .2s ease;
+}
+
+@media (max-width: 900px) {
+  .cost-optimization-section {
+    padding: 18px !important;
+  }
+}
+
+@media (max-width: 600px) {
+  .cost-optimization-section {
+    padding: 14px !important;
+  }
+
+  .cost-optimization-section h2 {
+    font-size: 21px;
+  }
+
+  .cost-workload-card {
+    padding: 13px !important;
+  }
+}
